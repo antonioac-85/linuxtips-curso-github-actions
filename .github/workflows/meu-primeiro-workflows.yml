@@ -2,14 +2,15 @@ name: Primeiro Workflow Linuxtips
 
 on:
   push:
-    - main
+    branches:
+      - main
 
 jobs:
   giropops:
-     runs-on: ubuntu-latest
-     steps:
-       - name: Confere versao do ubunto
-       - run: cat /etc/os-release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confere versao do ubuntu
+        run: cat /etc/os-release
 
-       - name: Exibir uma mensagem
-       - run: echo "Estou fazendo um curso do Gthub Actions da Linuxtips"
+      - name: Exibir uma mensagem
+        run: echo "Estou fazendo um curso do GitHub Actions da Linuxtips"
