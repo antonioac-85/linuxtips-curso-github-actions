@@ -1,0 +1,25 @@
+name: Desafio 1 - Docker Pull e Verificacao
+
+on:
+  workflow_dispatch:
+    inputs:
+      imagem:
+        description: 'Informe a imagem Docker no formato imagem:tag (ex: alpine:latest)'
+        required: true
+        default: 'alpine:latest'
+        type: string
+
+jobs:
+  baixar-e-verificar:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Download da imagem Docker
+        env:
+          DOCKER_IMAGE: ${{ inputs.imagem }}
+        run: |
+          echo "Imagem informada: $DOCKER_IMAGE"
+          docker pull "$DOCKER_IMAGE"
+
+      - name: 2. Listar as imagens disponíveis no runner
+        run: docker images
