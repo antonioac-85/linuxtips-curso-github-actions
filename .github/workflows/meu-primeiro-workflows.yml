@@ -5,7 +5,7 @@ on:
     - main
 
 jobs:
-  giropops
+  giropops:
      runs-on: ubuntu-latest
      steps:
        - name: Confere versao do ubunto
