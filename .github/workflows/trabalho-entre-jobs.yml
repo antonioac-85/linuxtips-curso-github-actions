@@ -2,8 +2,6 @@ name: Trabalho entre Jobs
 
 on:
   push:
-    branches:
-      - main
 
 jobs:
   job_1:
