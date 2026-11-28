@@ -33,7 +33,7 @@ jobs:
       - name: Ver o conteudo do diretorio
         run: ls -lha && ls ./strigus/
 
-      - name: Acessa arquivo mensagem
+      - name: Acessa o arquivo mensagem
         run: mv strigus/mensagem.txt . && rm -rf ./strigus
 
       - name: Ver o conteudo do diretorio
