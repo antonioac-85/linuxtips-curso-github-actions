@@ -21,5 +21,5 @@ jobs:
           echo "Imagem informada: $DOCKER_IMAGE"
           docker pull "$DOCKER_IMAGE"
 
-      - name: 2. Listar imagens disponíveis no runner
+      - name: 2. Listar as imagens disponíveis no runner
         run: docker images
