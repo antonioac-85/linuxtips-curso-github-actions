@@ -1,25 +1,76 @@
+# ==============================================================================
+# DESAFIO 1 - GITHUB ACTIONS (DOCKER PULL, LISTAGEM E DOCKER SCOUT)
+# ==============================================================================
+# Objetivo:
+#   1. Executar o workflow apenas manualmente (workflow_dispatch);
+#   2. Receber como entrada o nome e a tag de uma imagem Docker (imagem:tag);
+#   3. Baixar a imagem no runner utilizando `docker pull`;
+#   4. Listar as imagens disponíveis no runner utilizando `docker images`;
+#   5. [Desafio adicional] Analisar vulnerabilidades (CVEs) com Docker Scout CLI.
+# ==============================================================================
+
+# Nome amigável exibido na aba "Actions" do repositório no GitHub
 name: Desafio 1 - Docker Pull e Verificacao
 
+# Gatilhos (triggers) que definem quando o workflow será executado
 on:
+  # Permite apenas execução manual via interface do GitHub (ou GitHub CLI),
+  # impedindo disparos automáticos em eventos de push ou pull_request
   workflow_dispatch:
+    # Campos de formulário exibidos ao usuário no momento do disparo manual
     inputs:
       imagem:
         description: 'Informe a imagem Docker no formato imagem:tag (ex: alpine:latest)'
-        required: true
-        default: 'alpine:latest'
-        type: string
+        required: true           # Torna o preenchimento obrigatório
+        default: 'alpine:latest' # Valor padrão pré-preenchido para agilizar testes
+        type: string             # Define o campo como texto livre
 
+# Conjunto de jobs (tarefas) que compõem o pipeline
 jobs:
   baixar-e-verificar:
+    # Sobe uma VM Linux descartável mantida pelo GitHub (já vem com Docker instalado)
     runs-on: ubuntu-latest
 
+    # Sequência ordenada de passos executados dentro deste job
     steps:
+      # ------------------------------------------------------------------------
+      # STEP 1: Download da imagem informada pelo usuário
+      # ------------------------------------------------------------------------
       - name: 1. Download da imagem Docker
+        # Boa prática de segurança: passa o input para uma variável de ambiente
+        # em vez de interpolar ${{ inputs.imagem }} direto no shell, evitando command injection
         env:
           DOCKER_IMAGE: ${{ inputs.imagem }}
+        # O operador "|" permite executar múltiplos comandos shell em sequência
         run: |
           echo "Imagem informada: $DOCKER_IMAGE"
-          docker pull "$DOCKER_IMAGE"
+          docker pull "$DOCKER_IMAGE" # Baixa as camadas da imagem do registry para o runner
 
+      # ------------------------------------------------------------------------
+      # STEP 2: Confirmação de que a imagem está disponível localmente no runner
+      # ------------------------------------------------------------------------
       - name: 2. Listar as imagens disponíveis no runner
+        # Exibe a tabela de imagens locais (repositório, tag, ID e tamanho) nos logs
         run: docker images
+
+      # ------------------------------------------------------------------------
+      # STEP 3: Autenticação no Docker Hub (pré-requisito para o Docker Scout)
+      # ------------------------------------------------------------------------
+      - name: 3. Login no Docker Hub
+        # Action oficial do Docker para autenticar o runner no Docker Hub
+        # (também faz logout automático ao final do job via Post job cleanup)
+        uses: docker/login-action@v3
+        with:
+          # Credenciais armazenadas de forma criptografada em Settings > Secrets > Actions
+          username: ${{ secrets.DOCKER_USER }}
+          password: ${{ secrets.DOCKER_PAT }}
+
+      # ------------------------------------------------------------------------
+      # STEP 4: [Desafio Adicional] Análise de vulnerabilidades (CVEs)
+      # ------------------------------------------------------------------------
+      - name: 4. Análise de vulnerabilidades com Docker Scout
+        # Action oficial do Docker Scout CLI para inspeção de segurança da imagem
+        uses: docker/scout-action@v1
+        with:
+          command: cves                  # Gera o relatório de vulnerabilidades (CVEs) nos logs
+          image: ${{ inputs.imagem }}    # Reutiliza exatamente a imagem informada na entrada
