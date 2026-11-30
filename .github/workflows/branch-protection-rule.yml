@@ -3,6 +3,7 @@ name: Testando a regra de protection rules
 on:
   branch_protection_rule:
     types: [created, edited, deleted]
+  workflow_dispatch:
 
 jobs:
   print-modification:
