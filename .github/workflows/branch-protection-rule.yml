@@ -1,12 +1,12 @@
-name: Testado a regra de protection rules
+name: Testando a regra de protection rules
 
 on:
-    branch_protection_rule:
-        types: [created, edited, deleted]
+  branch_protection_rule:
+    types: [created, edited, deleted]
 
-        jobs:
-            print-modification:
-                runs-on: ubuntu-latest
-                steps:
-                    - name: Avisa sobre a modificação da regra de proteção de branch
-                      run: echo "Regra de proteção de branch criada, editada ou deletada."
+jobs:
+  print-modification:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Avisa sobre a modificação da regra de proteção de branch
+        run: echo "Regra de proteção de branch criada, editada ou deletada."
